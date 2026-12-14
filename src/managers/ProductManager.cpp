@@ -1,7 +1,48 @@
 #include "managers/ProductManager.h"
 
+#include <iomanip>
+#include <iostream>
+
+static bool isValidProductData(const std::string& name,
+                               double price,
+                               int stock,
+                               int minBulkQty,
+                               int discountThreshold,
+                               double discountRate) {
+    return !name.empty() &&
+           name.find('|') == std::string::npos &&
+           price > 0.0 &&
+           stock >= 0 &&
+           minBulkQty >= 1 &&
+           discountThreshold >= 0 &&
+           discountRate >= 0.0 &&
+           discountRate <= 100.0;
+}
+
+static void printProductHeader() {
+    std::cout << std::left
+              << std::setw(8) << "ID"
+              << std::setw(22) << "Name"
+              << std::setw(12) << "Price(EGP)"
+              << std::setw(8) << "Stock"
+              << std::setw(10) << "MinBulk"
+              << std::setw(12) << "DiscQty"
+              << "Disc(%)\n";
+    std::cout << std::string(78, '-') << "\n";
+}
+
+static void printProductRow(const Product& p) {
+    std::cout << std::left
+              << std::setw(8) << p.getId()
+              << std::setw(22) << p.getName()
+              << std::setw(12) << std::fixed << std::setprecision(2) << p.getPrice()
+              << std::setw(8) << p.getStock()
+              << std::setw(10) << p.getMinBulkQty()
+              << std::setw(12) << p.getDiscountThreshold()
+              << std::fixed << std::setprecision(1) << p.getDiscountRate() << "%\n";
+}
+
 ProductManager::ProductManager(IdGenerator& idGen) : idGen(idGen) {
-    // Initializes the product manager with an ID generator reference.
 }
 
 Product* ProductManager::addProduct(const std::string& name,
@@ -10,14 +51,13 @@ Product* ProductManager::addProduct(const std::string& name,
                                     int minBulkQty,
                                     int discountThreshold,
                                     double discountRate) {
-    // Creates and appends a new product with an auto-generated ID.
-    (void)name;
-    (void)price;
-    (void)stock;
-    (void)minBulkQty;
-    (void)discountThreshold;
-    (void)discountRate;
-    return nullptr;
+    if (!isValidProductData(name, price, stock, minBulkQty, discountThreshold, discountRate)) {
+        return nullptr;
+    }
+
+    std::string newId = idGen.nextProductId();
+    products.pushBack(Product(newId, name, price, stock, minBulkQty, discountThreshold, discountRate));
+    return findById(newId);
 }
 
 bool ProductManager::adjustProduct(const std::string& id,
@@ -27,54 +67,86 @@ bool ProductManager::adjustProduct(const std::string& id,
                                    int minBulkQty,
                                    int discountThreshold,
                                    double discountRate) {
-    // Modifies an existing product's fields by product ID.
-    (void)id;
-    (void)name;
-    (void)price;
-    (void)stock;
-    (void)minBulkQty;
-    (void)discountThreshold;
-    (void)discountRate;
-    return false;
+    if (!isValidProductData(name, price, stock, minBulkQty, discountThreshold, discountRate)) {
+        return false;
+    }
+
+    Product* product = findById(id);
+    if (product == nullptr) {
+        return false;
+    }
+
+    product->setName(name);
+    product->setPrice(price);
+    product->setStock(stock);
+    product->setMinBulkQty(minBulkQty);
+    product->setDiscountThreshold(discountThreshold);
+    product->setDiscountRate(discountRate);
+    return true;
 }
 
 bool ProductManager::deleteProduct(const std::string& id) {
-    // Removes a product from the linked list by product ID.
-    (void)id;
-    return false;
+    return products.remove([&id](const Product& p) { return p.getId() == id; });
 }
 
 Product* ProductManager::findById(const std::string& id) {
-    // Searches for a mutable product by ID.
-    (void)id;
-    return nullptr;
+    return products.find([&id](const Product& p) { return p.getId() == id; });
 }
 
 const Product* ProductManager::findById(const std::string& id) const {
-    // Searches for a read-only product by ID.
-    (void)id;
-    return nullptr;
+    return products.find([&id](const Product& p) { return p.getId() == id; });
 }
 
 void ProductManager::displayAvailableProducts() const {
-    // Prints all products whose stock is greater than zero.
+    bool found = false;
+    products.forEach([&found](const Product& p) {
+        if (p.getStock() > 0) {
+            if (!found) {
+                printProductHeader();
+                found = true;
+            }
+            printProductRow(p);
+        }
+    });
+
+    if (!found) {
+        std::cout << "No available products in stock.\n";
+    }
 }
 
 void ProductManager::displayAllProducts() const {
-    // Prints all products including out-of-stock items.
+    if (products.empty()) {
+        std::cout << "No products found.\n";
+        return;
+    }
+
+    printProductHeader();
+    products.forEach([](const Product& p) {
+        printProductRow(p);
+    });
 }
 
 void ProductManager::displayLowStockReport(int threshold) const {
-    // Prints all products with stock strictly below the given threshold.
-    (void)threshold;
+    bool found = false;
+    products.forEach([threshold, &found](const Product& p) {
+        if (p.getStock() < threshold) {
+            if (!found) {
+                printProductHeader();
+                found = true;
+            }
+            printProductRow(p);
+        }
+    });
+
+    if (!found) {
+        std::cout << "No products below stock threshold " << threshold << ".\n";
+    }
 }
 
 LinkedList<Product>& ProductManager::getProducts() {
-    // Returns a mutable reference to the product linked list.
     return products;
 }
 
 const LinkedList<Product>& ProductManager::getProducts() const {
-    // Returns a read-only reference to the product linked list.
     return products;
 }
