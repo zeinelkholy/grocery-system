@@ -1,46 +1,43 @@
 #include "utils/IdGenerator.h"
 
-IdGenerator::IdGenerator()
-    : nextAdminNum(1), nextCustomerNum(1), nextProductNum(1), nextOrderNum(1) {
-    // Initializes all entity ID counters starting from 1.
+static void syncCounter(int& next, const std::string& existingId) {
+    const int number = std::stoi(existingId.substr(1));
+    if (number >= next) {
+        next = number + 1;
+    }
 }
 
+IdGenerator::IdGenerator()
+    : nextAdminNum(3201), nextCustomerNum(3201), nextProductNum(3201), nextOrderNum(3201) {}
+
 std::string IdGenerator::nextAdminId() {
-    // Generates and returns the next formatted admin ID.
-    return "";
+    return "A" + std::to_string(nextAdminNum++);
 }
 
 std::string IdGenerator::nextCustomerId() {
-    // Generates and returns the next formatted customer ID.
-    return "";
+    return "C" + std::to_string(nextCustomerNum++);
 }
 
 std::string IdGenerator::nextProductId() {
-    // Generates and returns the next formatted product ID.
-    return "";
+    return "P" + std::to_string(nextProductNum++);
 }
 
 std::string IdGenerator::nextOrderId() {
-    // Generates and returns the next formatted order ID.
-    return "";
+    return "O" + std::to_string(nextOrderNum++);
 }
 
 void IdGenerator::syncAdminId(const std::string& existingId) {
-    // Advances the admin ID counter past a loaded admin ID.
-    (void)existingId;
+    syncCounter(nextAdminNum, existingId);
 }
 
 void IdGenerator::syncCustomerId(const std::string& existingId) {
-    // Advances the customer ID counter past a loaded customer ID.
-    (void)existingId;
+    syncCounter(nextCustomerNum, existingId);
 }
 
 void IdGenerator::syncProductId(const std::string& existingId) {
-    // Advances the product ID counter past a loaded product ID.
-    (void)existingId;
+    syncCounter(nextProductNum, existingId);
 }
 
 void IdGenerator::syncOrderId(const std::string& existingId) {
-    // Advances the order ID counter past a loaded order ID.
-    (void)existingId;
+    syncCounter(nextOrderNum, existingId);
 }

@@ -1,59 +1,65 @@
 #include "utils/Validation.h"
 
+#include <cstdlib>
+#include <iostream>
+#include <sstream>
+
 namespace Validation {
 
 bool isNonEmpty(const std::string& text) {
-    // Checks that the string is not empty or whitespace-only.
-    (void)text;
-    return false;
+    return text.find_first_not_of(" \t\r\n\f\v") != std::string::npos;
 }
 
 bool hasNoDelimiter(const std::string& text) {
-    // Checks that the string does not contain the file delimiter character.
-    (void)text;
-    return false;
+    return text.find('|') == std::string::npos;
 }
 
 bool isValidPrice(double price) {
-    // Checks that the product price is strictly positive.
-    (void)price;
-    return false;
+    return price > 0.0;
 }
 
 bool isValidStock(int stock) {
-    // Checks that the stock quantity is zero or greater.
-    (void)stock;
-    return false;
+    return stock >= 0;
 }
 
 bool isPositiveQuantity(int qty) {
-    // Checks that a requested quantity is strictly greater than zero.
-    (void)qty;
-    return false;
+    return qty > 0;
 }
 
 bool isValidDiscountRate(double rate) {
-    // Checks that the discount percentage is between 0 and 100.
-    (void)rate;
-    return false;
+    return rate >= 0.0 && rate <= 100.0;
 }
 
 int readInt(const std::string& prompt) {
-    // Safely reads and validates an integer from terminal input.
-    (void)prompt;
-    return 0;
+    while (true) {
+        std::istringstream in(readLine(prompt));
+        int value;
+        if (in >> value && (in >> std::ws).eof()) {
+            return value;
+        }
+        std::cout << "Please enter a whole number.\n";
+    }
 }
 
 double readDouble(const std::string& prompt) {
-    // Safely reads and validates a floating-point number from terminal input.
-    (void)prompt;
-    return 0.0;
+    while (true) {
+        std::istringstream in(readLine(prompt));
+        double value;
+        if (in >> value && (in >> std::ws).eof()) {
+            return value;
+        }
+        std::cout << "Please enter a number.\n";
+    }
 }
 
 std::string readLine(const std::string& prompt) {
-    // Prompts and reads a full line of text from terminal input.
-    (void)prompt;
-    return "";
+    std::cout << prompt;
+    std::string line;
+    if (!std::getline(std::cin, line)) {
+        std::cout << "\nInput closed. Exiting.\n";
+        std::exit(0);
+    }
+    return line;
 }
 
 }
