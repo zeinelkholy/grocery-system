@@ -9,7 +9,6 @@
 #include "utils/IdGenerator.h"
 
 int main() {
-    // Wires all managers, storage, and menus, loads data, runs the app, and saves on exit.
     IdGenerator idGen;
     AdminManager adminManager(idGen);
     CustomerManager customerManager(idGen);
