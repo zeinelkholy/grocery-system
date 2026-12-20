@@ -48,7 +48,5 @@ void Customer::setPassword(const std::string& password) {
 }
 
 bool Customer::checkPassword(const std::string& input) const {
-    // Checks whether the input matches the customer password.
-    (void)input;
-    return false;
+    return password == input;
 }
