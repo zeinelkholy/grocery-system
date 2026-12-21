@@ -5,11 +5,8 @@
 #include <iostream>
 #include <sstream>
 
-// One record per line, fields separated by '|'.
-
 static const int MAX_FIELDS = 10;
 
-// Splits a line into exactly 'expected' fields. Returns false otherwise.
 static bool splitLine(const std::string& line, std::string fields[], int expected) {
     std::istringstream in(line);
     std::string part;
@@ -21,15 +18,12 @@ static bool splitLine(const std::string& line, std::string fields[], int expecte
     return count == expected;
 }
 
-// Converts text to a number. The whole text must be used.
 template <typename T>
 static bool toNumber(const std::string& text, T& value) {
     std::istringstream in(text);
     return (in >> value) && (in >> std::ws).eof();
 }
 
-// Reads a data file line by line and passes each record's fields to 'addRecord'.
-// If the file does not exist yet, the starting data in the seed folder is used.
 template <typename Fn>
 static bool readRecords(const std::string& dataDir, const std::string& fileName,
                         int fieldCount, Fn addRecord) {
@@ -38,7 +32,7 @@ static bool readRecords(const std::string& dataDir, const std::string& fileName,
     if (!file) {
         path = dataDir + "seed/" + fileName;
         file.open(path);
-        if (!file) return true;  // no data and no seed means no records
+        if (!file) return true;
     }
 
     std::string line;
@@ -46,7 +40,7 @@ static bool readRecords(const std::string& dataDir, const std::string& fileName,
     bool ok = true;
     while (std::getline(file, line)) {
         ++lineNumber;
-        if (!line.empty() && line.back() == '\r') line.pop_back();  // Windows line ending
+        if (!line.empty() && line.back() == '\r') line.pop_back();
         if (line.empty()) continue;
 
         std::string fields[MAX_FIELDS];
@@ -58,7 +52,6 @@ static bool readRecords(const std::string& dataDir, const std::string& fileName,
     return ok;
 }
 
-// Overwrites a file with every record in the list.
 template <typename T, typename Fn>
 static bool writeRecords(const std::string& path, const LinkedList<T>& list, Fn writeRecord) {
     std::ofstream file(path);
@@ -67,7 +60,7 @@ static bool writeRecords(const std::string& path, const LinkedList<T>& list, Fn 
         return false;
     }
 
-    file << std::setprecision(15);  // keep prices exact
+    file << std::setprecision(15);
     list.forEach([&file, &writeRecord](const T& item) {
         writeRecord(file, item);
         file << '\n';
@@ -78,15 +71,11 @@ static bool writeRecords(const std::string& path, const LinkedList<T>& list, Fn 
 }
 
 FileStorage::FileStorage(const std::string& dataDir) : dataDir(dataDir) {
-    // Initializes file storage with the target data directory path.
 }
-
-// ---------- Admins: id|name|username|password ----------
 
 bool FileStorage::loadAdmins(LinkedList<Admin>& admins, IdGenerator& idGen) {
     admins.clear();
     return readRecords(dataDir, "admins.txt", 4, [&](const std::string f[]) {
-        // The Admin constructor takes (id, username, password, name).
         admins.pushBack(Admin(f[0], f[2], f[3], f[1]));
         idGen.syncAdminId(f[0]);
         return true;
@@ -98,8 +87,6 @@ bool FileStorage::saveAdmins(const LinkedList<Admin>& admins) {
         out << a.getId() << '|' << a.getName() << '|' << a.getUsername() << '|' << a.getPassword();
     });
 }
-
-// ---------- Customers: id|name|username|password ----------
 
 bool FileStorage::loadCustomers(LinkedList<Customer>& customers, IdGenerator& idGen) {
     customers.clear();
@@ -115,8 +102,6 @@ bool FileStorage::saveCustomers(const LinkedList<Customer>& customers) {
         out << c.getId() << '|' << c.getName() << '|' << c.getUsername() << '|' << c.getPassword();
     });
 }
-
-// ---------- Products: id|name|price|stock|minBulkQty|discountThreshold|discountRate ----------
 
 bool FileStorage::loadProducts(LinkedList<Product>& products, IdGenerator& idGen) {
     products.clear();
@@ -140,9 +125,6 @@ bool FileStorage::saveProducts(const LinkedList<Product>& products) {
     });
 }
 
-// ---------- Orders: id|customerId|productId|productName|quantity|returnedQuantity|
-//                    unitPrice|discountRate|discountAmount|totalPrice ----------
-
 bool FileStorage::loadOrders(LinkedList<Order>& orders, IdGenerator& idGen) {
     orders.clear();
     return readRecords(dataDir, "orders.txt", 10, [&](const std::string f[]) {
@@ -155,7 +137,7 @@ bool FileStorage::loadOrders(LinkedList<Order>& orders, IdGenerator& idGen) {
         orders.pushBack(Order(f[0], f[1], f[2], f[3], quantity, returned,
                               unitPrice, rate, discount, total));
         idGen.syncOrderId(f[0]);
-        idGen.syncProductId(f[2]);  // never reuse a deleted product's ID
+        idGen.syncProductId(f[2]);
         return true;
     });
 }
@@ -169,14 +151,11 @@ bool FileStorage::saveOrders(const LinkedList<Order>& orders) {
     });
 }
 
-// ---------- Everything ----------
-
 bool FileStorage::loadAll(LinkedList<Admin>& admins,
                           LinkedList<Customer>& customers,
                           LinkedList<Product>& products,
                           LinkedList<Order>& orders,
                           IdGenerator& idGen) {
-    // Each call comes first so that one failure does not stop the others.
     bool ok = loadAdmins(admins, idGen);
     ok = loadCustomers(customers, idGen) && ok;
     ok = loadProducts(products, idGen) && ok;
