@@ -162,6 +162,13 @@ void OrderManager::displayCustomerReceipt(const std::string& customerId) const {
                 found = true;
             }
 
+            double ratio = (o.getQuantity() > 0)
+                               ? (static_cast<double>(o.getRemainingQuantity()) / o.getQuantity())
+                               : 0.0;
+            double rowSubtotal = o.getUnitPrice() * o.getRemainingQuantity();
+            double rowDiscount = o.getDiscountAmount() * ratio;
+            double rowTotal = o.getTotalPrice() * ratio;
+
             std::cout << std::left
                       << std::setw(8) << o.getId()
                       << std::setw(22) << o.getProductName()
@@ -169,12 +176,12 @@ void OrderManager::displayCustomerReceipt(const std::string& customerId) const {
                       << std::setw(5) << o.getReturnedQuantity()
                       << std::setw(10) << std::fixed << std::setprecision(2) << o.getUnitPrice()
                       << std::setw(9) << std::fixed << std::setprecision(1) << o.getDiscountRate()
-                      << std::setw(11) << std::fixed << std::setprecision(2) << o.getDiscountAmount()
-                      << std::fixed << std::setprecision(2) << o.getTotalPrice() << "\n";
+                      << std::setw(11) << std::fixed << std::setprecision(2) << rowDiscount
+                      << std::fixed << std::setprecision(2) << rowTotal << "\n";
 
-            grandSubtotal += o.getUnitPrice() * o.getQuantity();
-            grandDiscount += o.getDiscountAmount();
-            grandTotal += o.getTotalPrice();
+            grandSubtotal += rowSubtotal;
+            grandDiscount += rowDiscount;
+            grandTotal += rowTotal;
             if (o.getQuantity() > 0 && o.getReturnedQuantity() > 0) {
                 grandRefund += o.getTotalPrice() *
                                (static_cast<double>(o.getReturnedQuantity()) / o.getQuantity());
@@ -191,12 +198,7 @@ void OrderManager::displayCustomerReceipt(const std::string& customerId) const {
                   << "Total Wholesale Discount: -" << grandDiscount << " EGP\n"
                   << "Grand Total: " << grandTotal << " EGP\n";
         if (grandRefund > 0.0) {
-            double netTotal = grandTotal - grandRefund;
-            if (netTotal < 0.0) {
-                netTotal = 0.0;
-            }
-            std::cout << "Returned Items Refund: -" << grandRefund << " EGP\n"
-                      << "Net Total: " << netTotal << " EGP\n";
+            std::cout << "Returned Items Refund (deducted): " << grandRefund << " EGP\n";
         }
     }
 
