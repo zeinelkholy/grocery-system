@@ -60,7 +60,8 @@ int Order::getReturnedQuantity() const {
 }
 
 int Order::getRemainingQuantity() const {
-    return 0;
+    int remaining = quantity - returnedQuantity;
+    return remaining > 0 ? remaining : 0;
 }
 
 double Order::getUnitPrice() const {
@@ -80,6 +81,9 @@ double Order::getTotalPrice() const {
 }
 
 bool Order::addReturnedQuantity(int qty) {
-    (void)qty;
-    return false;
+    if (qty <= 0 || qty > getRemainingQuantity()) {
+        return false;
+    }
+    returnedQuantity += qty;
+    return true;
 }
