@@ -1,3 +1,0 @@
-C3201|Customer 1|customer1|pass123
-C3202|Customer 2|customer2|pass123
-C3203|Customer 3|customer3|pass123
